@@ -80,7 +80,7 @@ func Test_runCreateRunnerFile(t *testing.T) {
 	//
 	ctx := context.Background()
 	cmd := createRunnerFileCmd(ctx, &configFile)
-	output, _, _, err := executeCommand(ctx, t, cmd, "--connect", "--secret", secret, "--instance", instance, "--name", name)
+	output, _, _, err := executeCommand(ctx, t, cmd, "--connect", "--secret", secret, "--instance", instance, "--name", name, "--ephemeral")
 	assert.NoError(t, err)
 	assert.EqualValues(t, "", output)
 
@@ -91,6 +91,7 @@ func Test_runCreateRunnerFile(t *testing.T) {
 	assert.NoError(t, err)
 	assert.EqualValues(t, secret, reg.Token)
 	assert.EqualValues(t, instance, reg.Address)
+	assert.True(t, reg.Ephemeral)
 
 	//
 	// Verify that fetching a task successfully returns there is
