@@ -352,10 +352,10 @@ func doRegister(ctx context.Context, cfg *config.Config, inputs *registerInputs)
 	reg.UUID = resp.Msg.GetRunner().GetUuid()
 	reg.Name = resp.Msg.GetRunner().GetName()
 	reg.Token = resp.Msg.GetRunner().GetToken()
+	reg.Ephemeral = resp.Msg.Runner.Ephemeral
 
 	if inputs.Ephemeral != resp.Msg.Runner.Ephemeral {
-		// TODO we cannot remove the configuration via runner api, if we return an error here we just fill the database
-		log.Error("poller: cannot register new runner as ephemeral upgrade Forgejo to gain security, one-job will be used automatically")
+		log.Error("poller: cannot register new runner as ephemeral upgrade Forgejo to enable this feature. The runner has been registerd as not ephemeral.")
 	}
 
 	if err := config.SaveRegistration(cfg.Runner.File, reg); err != nil {
