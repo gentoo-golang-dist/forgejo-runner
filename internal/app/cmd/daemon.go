@@ -97,13 +97,16 @@ func pollTask(ctx context.Context, poller poll.Poller, ephemeral bool) {
 		// shutdown when we complete a job or cancel is requested
 		select {
 		case <-ctx.Done():
+			log.Info("runner: received shutdown signal")
 		case <-done:
+			log.Info("runner: ephemeral runner shutting down after job has completed")
 		}
 		return
 	}
 
 	go poller.Poll()
 	<-ctx.Done()
+	log.Info("runner: received shutdown signal")
 }
 
 var initializeConfig = func(configFile *string) (*config.Config, error) {
