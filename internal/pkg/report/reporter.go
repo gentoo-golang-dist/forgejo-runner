@@ -405,9 +405,9 @@ func (r *Reporter) ReportState(noMore bool) error {
 	r.stateMu.RUnlock()
 
 	if !noMore && state.Result != runnerv1.Result_RESULT_UNSPECIFIED {
-	  // skip final ReportState so ReportLog called from reporter.Close() can send its log before the job finishes
+		// skip final ReportState so ReportLog called from reporter.Close() can send its log before the job finishes
 		log.Infof("Skipping ReportState to ensure ReportLog can be executed")
-	  return nil
+		return nil
 	}
 
 	resp, err := r.client.UpdateTask(r.ctx, connect.NewRequest(&runnerv1.UpdateTaskRequest{
