@@ -418,7 +418,7 @@ func TestReporterReportState(t *testing.T) {
 			}, time.Second, &config.Retry{})
 
 			testCase.fixture(t, reporter, client)
-			err = reporter.ReportState()
+			err = reporter.ReportState(true)
 			testCase.assert(t, reporter, ctx, err)
 		})
 	}
