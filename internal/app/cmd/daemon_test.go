@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"context"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -122,7 +123,7 @@ func TestRunDaemonEphemeral_pollTask_StopsAfterOneJob(t *testing.T) {
 	mockPoller := mock_poller.NewPoller(t)
 	mockPoller.On("PollOnce").Return(nil)
 
-	pollTask(context.TODO(), mockPoller, true)
+	pollTask(t.Context(), mockPoller, true)
 	mockPoller.AssertCalled(t, "PollOnce", mock.Anything)
 	mockPoller.AssertNotCalled(t, "Poll", mock.Anything)
 }
@@ -132,7 +133,7 @@ func TestRunDaemonEphemeral_pollTask_DoneContextFinished(t *testing.T) {
 	mockPoller := mock_poller.NewPoller(t)
 	mockPoller.On("PollOnce").Run(func(args mock.Arguments) {}).Return(nil)
 
-	osSignal := context.Background()
+	osSignal := t.Context()
 
 	pollFinishedChan := make(chan interface{})
 	go func() {
@@ -153,7 +154,7 @@ func TestRunDaemonEphemeral_pollTask_DoneContextFinished(t *testing.T) {
 
 // expecting that pollTask respects provided context
 func TestRunDaemonEphemeral_pollTask_ReactsOnContext(t *testing.T) {
-	osSignal, cancelOsSignal := context.WithCancel(context.Background())
+	osSignal, cancelOsSignal := context.WithCancel(t.Context())
 	mockPoller := mock_poller.NewPoller(t)
 	mockPoller.On("PollOnce").Run(func(args mock.Arguments) {
 		cancelOsSignal()
@@ -179,7 +180,7 @@ func TestRunDaemonEphemeral_pollTask_ReactsOnContext(t *testing.T) {
 }
 
 func TestRunDaemon_pollTask_ReactsOnContext(t *testing.T) {
-	osSignal, cancelOsSignal := context.WithCancel(context.Background())
+	osSignal, cancelOsSignal := context.WithCancel(t.Context())
 	mockPoller := mock_poller.NewPoller(t)
 	mockPoller.On("Poll").Run(func(args mock.Arguments) {
 		cancelOsSignal()
@@ -205,10 +206,11 @@ func TestRunDaemon_pollTask_ReactsOnContext(t *testing.T) {
 }
 
 func TestCreateRunner_PopulatesEphemeralFromClientResponse(t *testing.T) {
-	ctx := context.Background()
+	ctx := t.Context()
 
 	tempDir := t.TempDir()
-	runnerFile := tempDir + "/.runner"
+	runnerFile := filepath.Join(tempDir, ".runner")
+
 
 	cfg := &config.Config{
 		Runner: config.Runner{

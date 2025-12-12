@@ -25,7 +25,6 @@ type createRunnerFileArgs struct {
 	InstanceAddr string
 	Secret       string
 	Name         string
-	Ephemeral    bool
 }
 
 func createRunnerFileCmd(ctx context.Context, configFile *string) *cobra.Command {
@@ -42,7 +41,6 @@ func createRunnerFileCmd(ctx context.Context, configFile *string) *cobra.Command
 	cmd.Flags().StringVar(&argsVar.Secret, "secret", "", "secret shared with the Forgejo instance via forgejo-cli actions register")
 	_ = cmd.MarkFlagRequired("secret")
 	cmd.Flags().StringVar(&argsVar.Name, "name", "", "Runner name")
-	cmd.Flags().BoolVar(&argsVar.Ephemeral, "ephemeral", false, "Configure the runner to be ephemeral and only ever be able to pick a single job")
 
 	return cmd
 }
@@ -120,16 +118,13 @@ func runCreateRunnerFile(ctx context.Context, args *createRunnerFileArgs, config
 			UUID:      uuid,
 			Token:     args.Secret,
 			Address:   args.InstanceAddr,
-			Ephemeral: args.Ephemeral,
 		}
 
 		//
 		// Verify the Forgejo instance is reachable
 		//
-		if args.Connect {
-			if err := ping(cfg, reg); err != nil {
-				return err
-			}
+		if err := ping(cfg, reg); err != nil {
+			return err
 		}
 
 		//
