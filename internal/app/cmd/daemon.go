@@ -18,6 +18,7 @@ import (
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 
+	runnerv1 "code.forgejo.org/forgejo/actions-proto/runner/v1"
 	"code.forgejo.org/forgejo/runner/v12/internal/app/poll"
 	"code.forgejo.org/forgejo/runner/v12/internal/app/run"
 	"code.forgejo.org/forgejo/runner/v12/internal/pkg/client"
@@ -234,8 +235,10 @@ var createRunner = func(ctx context.Context, cfg *config.Config, reg *config.Reg
 		return nil, "", err
 	}
 
-	log.Infof("runner: %s, with version: %s, with labels: %v, declared successfully",
-		resp.Msg.GetRunner().GetName(), resp.Msg.GetRunner().GetVersion(), resp.Msg.GetRunner().GetLabels())
+	reg.Ephemeral = resp.Msg.GetRunner().GetEphemeral()
+
+	log.Infof("runner: %s, with version: %s, with labels: %v, ephemeral: %v, declared successfully",
+		resp.Msg.GetRunner().GetName(), resp.Msg.GetRunner().GetVersion(), resp.Msg.GetRunner().GetLabels(), resp.Msg.GetRunner().GetEphemeral())
 	// if declared successfully, override the labels in the.runner file with valid labels in the config file (if specified)
 	runner.Update(ctx, ls)
 	reg.Labels = ls.ToStrings()

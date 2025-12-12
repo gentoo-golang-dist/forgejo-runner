@@ -23,7 +23,7 @@ type Registration struct {
 	Token     string   `json:"token"`
 	Address   string   `json:"address"`
 	Labels    []string `json:"labels"`
-	Ephemeral bool     `json:"ephemeral"`
+	Ephemeral bool     `json:"-"`
 }
 
 func LoadRegistration(file string) (*Registration, error) {
