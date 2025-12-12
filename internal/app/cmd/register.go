@@ -355,7 +355,7 @@ func doRegister(ctx context.Context, cfg *config.Config, inputs *registerInputs)
 	reg.Ephemeral = resp.Msg.Runner.Ephemeral
 
 	if inputs.Ephemeral != resp.Msg.Runner.Ephemeral {
-	  return fmt.Errorf("poller: cannot register new runner as ephemeral upgrade Forgejo to enable this feature. The runner has been registered as not ephemeral.")
+	  return fmt.Errorf("poller: cannot register new runner as ephemeral upgrade Forgejo to enable this feature. The runner has been registered as not ephemeral")
 	}
 
 	if err := config.SaveRegistration(cfg.Runner.File, reg); err != nil {
