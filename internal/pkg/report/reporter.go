@@ -406,7 +406,7 @@ func (r *Reporter) ReportState(noMore bool) error {
 
 	if !noMore && state.Result != runnerv1.Result_RESULT_UNSPECIFIED {
 		// skip final ReportState so ReportLog called from reporter.Close() can send its log before the job finishes
-		log.Infof("Skipping ReportState to ensure ReportLog can be executed")
+		log.Debugf("Skipping ReportState to ensure ReportLog can be executed")
 		return nil
 	}
 
