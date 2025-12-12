@@ -36,9 +36,11 @@ func NewJob(cfg *config.Config, client client.Client, runner run.RunnerInterface
 	return j
 }
 
+var NewPoller = poll.New
+
 func (j *Job) Run(ctx context.Context, wait bool) error {
 	if wait {
-		poller := poll.New(ctx, j.cfg, j.client, j.runner)
+		poller := NewPoller(ctx, j.cfg, j.client, j.runner)
 		poller.PollOnce()
 		return nil
 	}
