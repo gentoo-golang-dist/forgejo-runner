@@ -50,12 +50,14 @@ func Execute(ctx context.Context) {
 	}
 	rootCmd.AddCommand(daemonCmd)
 
+	var runJobArgs runJobArgs
 	jobCmd := &cobra.Command{
 		Use:   "one-job",
 		Short: "Run only one job",
 		Args:  cobra.MaximumNArgs(1),
-		RunE:  runJob(ctx, &configFile),
+		RunE:  runJob(ctx, &configFile, &runJobArgs),
 	}
+	jobCmd.Flags().BoolVarP(&runJobArgs.wait, "wait", "w", false, "waits until task has been assigned")
 	rootCmd.AddCommand(jobCmd)
 
 	rootCmd.AddCommand(loadExecCmd(ctx))
