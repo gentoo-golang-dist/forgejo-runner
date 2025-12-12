@@ -114,10 +114,10 @@ func runCreateRunnerFile(ctx context.Context, args *createRunnerFileArgs, config
 		}
 
 		reg := &config.Registration{
-			Name:      name,
-			UUID:      uuid,
-			Token:     args.Secret,
-			Address:   args.InstanceAddr,
+			Name:    name,
+			UUID:    uuid,
+			Token:   args.Secret,
+			Address: args.InstanceAddr,
 		}
 
 		//
