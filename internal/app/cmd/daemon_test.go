@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	runnerv1 "code.forgejo.org/forgejo/actions-proto/runner/v1"
 	"code.forgejo.org/forgejo/runner/v12/internal/app/poll"
 	mock_poller "code.forgejo.org/forgejo/runner/v12/internal/app/poll/mocks"
 	"code.forgejo.org/forgejo/runner/v12/internal/app/run"
@@ -17,6 +18,7 @@ import (
 	"code.forgejo.org/forgejo/runner/v12/internal/pkg/config"
 	"code.forgejo.org/forgejo/runner/v12/internal/pkg/labels"
 	"code.forgejo.org/forgejo/runner/v12/testutils"
+	"connectrpc.com/connect"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -200,4 +202,50 @@ func TestRunDaemon_pollTask_ReactsOnContext(t *testing.T) {
 	}
 
 	mockPoller.AssertNumberOfCalls(t, "Poll", 1)
+}
+
+func TestCreateRunner_PopulatesEphemeralFromClientResponse(t *testing.T) {
+	ctx := context.Background()
+
+	tempDir := t.TempDir()
+	runnerFile := tempDir + "/.runner"
+
+	cfg := &config.Config{
+		Runner: config.Runner{
+			File: runnerFile,
+		},
+	}
+	reg := &config.Registration{
+		Address: "https://example.com",
+		UUID:    "test-uuid",
+		Token:   "test-token",
+	}
+	ls := labels.Labels{}
+
+	mockClient := mock_client.NewClient(t)
+	mockClient.On("Address").Return("https://example.com")
+
+	expectedEphemeral := true
+	mockDeclareResponse := &connect.Response[runnerv1.DeclareResponse]{
+		Msg: &runnerv1.DeclareResponse{
+			Runner: &runnerv1.Runner{
+				Name:      "test-runner",
+				Version:   "v1.0.0",
+				Labels:    []string{"test-label"},
+				Ephemeral: expectedEphemeral,
+			},
+		},
+	}
+
+	mockClient.On("Declare", mock.Anything, mock.Anything).Return(mockDeclareResponse, nil)
+
+	runner, runnerName, err := createRunner(ctx, cfg, reg, mockClient, ls)
+
+	require.NoError(t, err)
+	assert.NotNil(t, runner)
+	assert.Equal(t, "test-runner", runnerName)
+
+	assert.Equal(t, expectedEphemeral, reg.Ephemeral, "reg.Ephemeral should be populated from the Declare response")
+
+	mockClient.AssertCalled(t, "Declare", mock.Anything, mock.Anything)
 }
