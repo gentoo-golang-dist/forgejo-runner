@@ -211,7 +211,6 @@ func TestCreateRunner_PopulatesEphemeralFromClientResponse(t *testing.T) {
 	tempDir := t.TempDir()
 	runnerFile := filepath.Join(tempDir, ".runner")
 
-
 	cfg := &config.Config{
 		Runner: config.Runner{
 			File: runnerFile,

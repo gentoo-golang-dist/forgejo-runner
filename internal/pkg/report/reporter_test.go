@@ -414,7 +414,7 @@ func TestReporterReportState(t *testing.T) {
 			fixture: func(t *testing.T, reporter *Reporter, client *mocks.Client) {
 				t.Helper()
 				reporter.state = &runnerv1.TaskState{
-		      Result: runnerv1.Result_RESULT_SUCCESS,
+					Result: runnerv1.Result_RESULT_SUCCESS,
 				}
 			},
 			assert: func(t *testing.T, reporter *Reporter, ctx context.Context, err error) {
