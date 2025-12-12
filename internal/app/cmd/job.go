@@ -94,6 +94,9 @@ func runJob(ctx context.Context, configFile *string, runJobArgs *runJobArgs) fun
 		)
 
 		runner, _, err := createRunner(ctx, cfg, reg, cli, ls)
+		if err != nil {
+			return err
+		}
 
 		j := job.NewJob(cfg, cli, runner)
 		return j.Run(ctx, runJobArgs.wait)
